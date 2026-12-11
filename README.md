@@ -2,7 +2,9 @@
 
 > **Android 5.1 (API 22) Backport** of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) (MIT License) — a lightweight, ad-free, Apple TV-style launcher for legacy Android 5.1+ TV boxes.
 >
-> 小米盒子3增强版（`MDZ-18-AA`）等老旧 Android 5.1 电视盒子可用的极简无广告 TV 桌面（`minSdk 22`）。 | [简体中文说明](README.zh-CN.md)
+> 小米盒子3增强版（`MDZ-18-AA`）等老旧 Android 5.1 电视盒子可用的极简无广告 TV 桌面（`minSdk 22`）。
+>
+> 📄 [简体中文说明 (README.zh-CN.md)](README.zh-CN.md) · 📋 [小米盒子3增强版（MDZ-18-AA）刷机方案与实机改造调研报告（中文）](docs/devices/xiaomi-mibox3-pro-mdz18aa.md)
 
 Upstream `Gathin23/cleanyourtv` targets **Android 8.0+ (`minSdk 26`)**, so installing it on Android 5.1 / 6.x / 7.x devices fails with `INSTALL_FAILED_OLDER_SDK`. This fork backports the launcher down to **Android 5.1 (`minSdk 22`)** and fixes firmware-specific crashes on legacy Xiaomi boxes.
 
