@@ -1,3 +1,13 @@
+> **Android 5.1 (API 22) Backport (`cleanyourtv-android5`)**
+>
+> This repository is an unofficial Android 5.1 (API 22) backport of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) (MIT License), lowering the launcher `minSdk` from `26` (Android 8.0) to **`22` (Android 5.1)** so legacy TV boxes can run the launcher:
+> - Enabled `coreLibraryDesugaring` (`desugar_jdk_libs:2.1.4`) for `java.time` and Java 8 standard library APIs.
+> - Added API 22 compatibility guards/fallbacks for `ColorSpace`, `Bitmap.Config.HARDWARE`, `Files.readAllLines`, `ResourcesCompat.getFont`, `ConnectivityManager`, `PackageManager.getChangedPackages`, `TvInputInfo`, `UserManager`, and pill `DrawableCompat` icon tinting.
+> - Added null-service guards around `TvInputManager` for streaming boxes without TV inputs (fixes startup `NullPointerException` on Xiaomi Mi Box 3 Enhanced / `MDZ-18-AA` Android 5.1).
+> - Tested on **Xiaomi Mi Box 3 Enhanced (`MDZ-18-AA` / `MiBOX3_PRO`, Android 5.1)**: home launcher, custom 32-bit true-color wallpaper (`wallpaper_true_color`), app launching, Home key navigation, and stock Xiaomi Settings access (long-press `Settings` → `Native settings`).
+>
+> ---
+
 <p align="center">
   <a href="https://cleanyour.tv"><img src="https://raw.githubusercontent.com/Gathin23/cleanyourtv/main/docs/banner.png" alt="CleanYourTV. Your TV, minus the ads. Strip the bloatware from any Android TV or Google TV over Wi-Fi and replace the ad-filled home screen with a clean launcher that looks like an Apple TV. No root, no cable, nothing uninstalled, and a one-line restore." width="800"></a>
 </p>

@@ -1,3 +1,13 @@
+> **Android 5.1（API 22）兼容分支说明（`cleanyourtv-android5`）**
+>
+> 本仓库基于 [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv)（MIT License）适配回溯，将桌面启动器的最低系统门槛从 Android 8.0（API 26）降至 **Android 5.1（API 22）**，让老旧电视盒子也能使用这套极简无广告桌面：
+> - **降低门槛与标准库兼容**：将 `minSdk` 设为 `22`，启用 `coreLibraryDesugaring` 兼容 `java.time.*` 及 Java 8 标准库。
+> - **补全 API 23–26 兼容层**：替换或保护 `ColorSpace`、`Bitmap.Config.HARDWARE`、`Files.readAllLines`、`ResourcesCompat.getFont`、`ConnectivityManager`、`PackageManager.getChangedPackages`、`TvInputInfo` 等调用，并通过 `DrawableCompat` 兼容 Android 5.1 顶部胶囊图标着色。
+> - **修复老固件服务缺失闪退**：为无电视输入源的老盒子增加 `TvInputManager` 空服务兜底保护，解决小米盒子3增强版开机/启动时 `ITvInputManager` 空指针闪退问题。
+> - **实测设备**：**小米盒子3增强版（`MDZ-18-AA` / `MiBOX3_PRO` / Android 5.1）** 实测正常，包括全屏 2K 真彩壁纸（`wallpaper_true_color: true`）、Home 键默认桌面接管、长按右上角「设置」→「原生设置」进入小米原厂设置等。
+>
+> ---
+
 <p align="center">
   <a href="https://cleanyour.tv"><img src="docs/banner.png" alt="CleanYourTV：让电视桌面回归简洁" width="800"></a>
 </p>

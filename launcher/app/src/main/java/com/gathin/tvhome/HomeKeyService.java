@@ -109,8 +109,8 @@ public class HomeKeyService extends AccessibilityService {
         // The service is directBootAware: Android 11 skips a service that is not while the user is still
         // locked at boot, writes accessibility_enabled=0 and, on TCL G03 firmware, never binds it after the
         // unlock. Config.load reads credential-protected storage, so wait for the unlock before reading it.
-        UserManager users = getSystemService(UserManager.class);
-        if (users.isUserUnlocked()) {
+        UserManager users = Build.VERSION.SDK_INT >= 24 ? (UserManager) getSystemService(Context.USER_SERVICE) : null;
+        if (Build.VERSION.SDK_INT < 24 || users == null || users.isUserUnlocked()) {
             loadConfig();
             return;
         }
@@ -175,7 +175,7 @@ public class HomeKeyService extends AccessibilityService {
             }
         };
         registerReceiver(standbyExit, new IntentFilter(Intent.ACTION_SCREEN_OFF));
-        PowerManager power = getSystemService(PowerManager.class);
+        PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (power != null && !power.isInteractive()) leaveForStandby();
     }
 
@@ -216,9 +216,10 @@ public class HomeKeyService extends AccessibilityService {
         if (!config.stockHomeRedirect.isEmpty()) {
             // Coocaa OS declares its home under HOME.CC / HOME.CC_MAIN and never under CATEGORY_HOME, so a
             // CATEGORY_HOME-only lookup comes back empty and the whole redirect silently does nothing (#1351).
+            int flags = Build.VERSION.SDK_INT >= 24 ? PackageManager.MATCH_DISABLED_COMPONENTS : PackageManager.GET_DISABLED_COMPONENTS;
             for (String category : STOCK_HOME_CATEGORIES) {
                 Intent home = new Intent(Intent.ACTION_MAIN).addCategory(category).setPackage(config.stockHomeRedirect);
-                for (ResolveInfo ri : getPackageManager().queryIntentActivities(home, PackageManager.MATCH_DISABLED_COMPONENTS)) {
+                for (ResolveInfo ri : getPackageManager().queryIntentActivities(home, flags)) {
                     stockHome.add(ri.activityInfo.name);
                 }
             }
