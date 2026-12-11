@@ -1,82 +1,78 @@
 # cleanyourtv-android5
 
-> **Android 5.1 (API 22) Backport** of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) (MIT License) — a lightweight, ad-free, Apple TV-style launcher for legacy Android 5.1+ TV boxes.
+> 本项目是 [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv)（MIT License）的 **Android 5.1（API 22）兼容适配版** —— 为老旧 Android 5.1+ 电视盒子提供轻量、无广告、Apple TV 风格的极简桌面。
 >
-> 小米盒子3增强版（`MDZ-18-AA`）等老旧 Android 5.1 电视盒子可用的极简无广告 TV 桌面（`minSdk 22`）。
->
-> 📄 [简体中文说明 (README.zh-CN.md)](README.zh-CN.md) · 📋 [小米盒子3增强版（MDZ-18-AA）刷机方案与实机改造调研报告（中文）](docs/devices/xiaomi-mibox3-pro-mdz18aa.md)
+> 📋 [小米盒子3增强版（MDZ-18-AA）刷机方案与实机改造调研报告](docs/devices/xiaomi-mibox3-pro-mdz18aa.md)
 
-Upstream `Gathin23/cleanyourtv` targets **Android 8.0+ (`minSdk 26`)**, so installing it on Android 5.1 / 6.x / 7.x devices fails with `INSTALL_FAILED_OLDER_SDK`. This fork backports the launcher down to **Android 5.1 (`minSdk 22`)** and fixes firmware-specific crashes on legacy Xiaomi boxes.
+上游仓库 `Gathin23/cleanyourtv` 要求 **Android 8.0 及以上（`minSdk 26`）**，在 Android 5.1 / 6.x / 7.x 老盒子上安装会报 `INSTALL_FAILED_OLDER_SDK`。本项目将启动器最低支持版本降至 **Android 5.1（`minSdk 22`）**，并修复了小米老固件上的系统服务兼容闪退问题。
 
 ---
 
-## Real Device Screenshots（实机截图）
+## 实机截图
 
-Tested on **Xiaomi Mi Box 3 Enhanced** (`MDZ-18-AA` / `MiBOX3_PRO`, MediaTek MT8693/MT8173, Android 5.1, MIUI TV `8.9.6.1538`, `1920×1080` UI):
+实测设备：**小米盒子3增强版**（`MDZ-18-AA` / `MiBOX3_PRO`，联发科 MT8693/MT8173，Android 5.1，MIUI TV `8.9.6.1538`，UI 分辨率 `1920×1080`）：
 
-| Default Dark Glass UI（默认深色玻璃态界面） | Custom 2K True-Color Wallpaper（2K 原图 + 32 位真彩壁纸） |
+| 默认深色玻璃态界面 | 自定义 2K 原图 + 32 位真彩壁纸 |
 | :---: | :---: |
-| ![Default UI on Mi Box 3 Enhanced](docs/screenshots/mibox3-pro-default.png) | ![Custom 2K Wallpaper on Mi Box 3 Enhanced](docs/screenshots/mibox3-pro-wallpaper.png) |
+| ![小米盒子3增强版默认界面](docs/screenshots/mibox3-pro-default.png) | ![小米盒子3增强版 2K 壁纸界面](docs/screenshots/mibox3-pro-wallpaper.png) |
 
 ---
 
-## What Changed vs. Upstream
+## 相对上游的主要改动
 
-Compared with upstream `Gathin23/cleanyourtv`:
-
-1. **Lowered `minSdk` to 22 (Android 5.1) + Java 8 Desugaring** (`launcher/app/build.gradle`)
-   - Changed `minSdk` from `26` to `22` (keeping `targetSdk 34`).
-   - Enabled `coreLibraryDesugaringEnabled true` (`com.android.tools:desugar_jdk_libs:2.1.4`) to support `java.time.*`, `String.join`, `Map.computeIfAbsent`, `Collection.removeIf`, etc. on Android 5.1.
-   - Added explicit `androidx.core:core:1.13.1` dependency.
-2. **Resolved All 59 Lint `[NewApi]` Compatibility Issues (API 23–26)**
-   - **Graphics & Wallpapers**: Guarded `ColorSpace.get(Named.SRGB)` and `Bitmap.Config.HARDWARE` in `ClockScene.java` and `WallpaperPlayer.java` (`SDK_INT >= 26`); replaced `Files.readAllLines` in `WallpaperCaptions.java` with `BufferedReader`.
-   - **Fonts & Top Pill Tinting**: Replaced `Resources.getFont()` in `UiFont.java` with `ResourcesCompat.getFont()`; moved `android:drawableTint` to `res/values-v23/styles.xml` and added `DrawableCompat` compound-drawable tinting in `MainActivity.java` so top-bar pill icons follow focus colors properly on API 22.
-   - **System Services & Callbacks**: Replaced `getSystemService(Class)` and `checkSelfPermission` with API-compatible calls across `GuardKeep.java`, `GuardRevival.java`, `HomeKeyService.java`, `ServiceRepair.java`, `OpenOnStart.java`, `RemoteKeys.java`, `VolumeKeys.java`, and `MainActivity.java`; added pre-24 fallbacks for `ConnectivityManager`, `Configuration.locale`, `UserManager.isUserUnlocked()`, `PackageManager.getChangedPackages()`, `TvInputInfo`, and `forceHasOverlappingRendering()`.
-3. **Fixed Legacy Xiaomi Android 5.1 Runtime Crash** (`MainActivity.java`)
-   - On streaming boxes without TV tuner/HDMI-IN (such as `MiBOX3_PRO` Android 5.1), `getSystemService(TV_INPUT_SERVICE)` returns a non-null `TvInputManager` whose underlying `ITvInputManager` service is `null`, causing `tim.getTvInputList()` in `onResume` to crash with `NullPointerException`. Wrapped `TvInputManager` list queries and callback registration in safe guards (`safeTvInputList`).
+1. **降低系统版本门槛并开启 Java 8 脱糖**（`launcher/app/build.gradle`）
+   - 将 `minSdk` 从 `26` 调整为 **`22`（Android 5.1+）**，`targetSdk` 保持 `34`。
+   - 启用 `coreLibraryDesugaringEnabled true`（`com.android.tools:desugar_jdk_libs:2.1.4`），兼容 `java.time.*`、`String.join`、`Map.computeIfAbsent`、`Collection.removeIf` 等 Java 8 标准库调用。
+   - 显式引入 `androidx.core:core:1.13.1`。
+2. **解决全部 59 处 Android Lint `[NewApi]` 兼容问题（API 23–26）**
+   - **图像与壁纸**：为 `ClockScene.java`、`WallpaperPlayer.java` 中的 `ColorSpace.get(Named.SRGB)` 与 `Bitmap.Config.HARDWARE` 增加 `SDK_INT >= 26` 版本判断；将 `WallpaperCaptions.java` 的 `Files.readAllLines` 替换为 `BufferedReader`。
+   - **字体与顶部胶囊图标着色**：将 `UiFont.java` 的 `Resources.getFont()` 替换为 `ResourcesCompat.getFont()`；把 `android:drawableTint` 拆分到 `res/values-v23/styles.xml`，并在 `MainActivity.java` 中通过 `DrawableCompat` 兼容 Android 5.1 顶部按钮图标的焦点变色。
+   - **系统服务与回调兼容**：在 `GuardKeep.java`、`GuardRevival.java`、`HomeKeyService.java`、`ServiceRepair.java`、`OpenOnStart.java`、`RemoteKeys.java`、`VolumeKeys.java` 和 `MainActivity.java` 中替换 `getSystemService(Class)` 与 `checkSelfPermission`，并为 `ConnectivityManager`、`Configuration.locale`、`UserManager.isUserUnlocked()`、`PackageManager.getChangedPackages()`、`TvInputInfo`、`forceHasOverlappingRendering()` 补充低版本兜底逻辑。
+3. **修复小米 Android 5.1 固件启动闪退**（`MainActivity.java`）
+   - 在没有电视调谐器 / HDMI-IN 的纯网络机顶盒（如 `MiBOX3_PRO` Android 5.1）上，`getSystemService(TV_INPUT_SERVICE)` 返回的 `TvInputManager` 内部底层服务 `ITvInputManager` 为 `null`，原版代码在 `onResume` 中直接调用 `tim.getTvInputList()` 会抛出 `NullPointerException` 闪退。现已通过 `safeTvInputList` 与回调异常保护解决。
 
 ---
 
-## Verified Device
+## 实测兼容设备
 
-| Device | Model / Codename | SoC | Android / Build | Verified Features |
+| 设备名称 | 型号 / 代号 | 处理器 | 系统版本 | 实测情况 |
 | :--- | :--- | :--- | :--- | :--- |
-| Xiaomi Mi Box 3 Enhanced（小米盒子3增强版） | `MDZ-18-AA` / `MiBOX3_PRO` (`kungfupanda`) | MT8693 (`mt8173`) | Android 5.1 (`8.9.6.1538`) | Cold start (`+458ms`), app launching, 32-bit `ARGB_8888` 2K wallpaper, `KEYCODE_HOME` default Home takeover, Xiaomi stock Settings access |
+| 小米盒子3增强版 | `MDZ-18-AA` / `MiBOX3_PRO`（`kungfupanda`） | MT8693（`mt8173`） | Android 5.1（`8.9.6.1538`） | 冷启动 `+458ms`、应用正常打开、32 位 `ARGB_8888` 2K 壁纸、Home 键默认桌面接管、正常进入小米原生设置 |
 
 ---
 
-## Build & Install (Android 5.1+)
+## 编译与安装指南（Android 5.1+）
 
-### 1. Build APK with Docker (No local Android SDK required)
+### 1. 使用 Docker 编译 APK（无需本机配置 Android SDK）
 
 ```bash
 tools/docker-build.sh launcher testReleaseUnitTest lintRelease assembleRelease
 ```
 
-The built APK lands at:
+编译生成的 APK 位于：
 `launcher/app/build/outputs/apk/release/app-release.apk`
 
-### 2. Install via ADB
+### 2. 通过 ADB 安装测试
 
-> **Important for Android 5.1 / 6.x**: Do **not** run `launcher/build-and-install.sh` directly on Android 5.1 — that script uses `cmd` (introduced in Android 7.0) and `pm disable-user` (which MIUI TV 5.1 rejects with `SecurityException`). Install manually via `adb` instead:
+> **Android 5.1 / 6.x 重要提醒**：请**不要**直接在 Android 5.1 盒子上运行原仓库自带的 `launcher/build-and-install.sh`。该脚本使用了 Android 7.0 才引入的 `cmd` 命令以及在 MIUI 5.1 上会被 `SecurityException` 拒绝的 `pm disable-user`。请改用以下手动 ADB 命令安装：
 
 ```bash
-# 1. Install as a normal app first (keeps stock launcher intact for safe testing)
+# 1. 先作为普通应用安装测试（保留原厂桌面，安全可回退）
 adb install -r launcher/app/build/outputs/apk/release/app-release.apk
 
-# 2. Launch and verify it works on your TV
+# 2. 启动桌面确认在电视上运行正常
 adb shell am start -W -n com.gathin.tvhome/.MainActivity
 ```
 
-### 3. (Optional) Set as Default Home on Xiaomi Mi Box 3 Enhanced
+### 3. （可选）在小米盒子3增强版上设为默认桌面
 
-Once you have verified the launcher runs properly on your box, you can hide the stock Xiaomi PatchWall launcher so pressing **Home** goes straight to `cleanyourtv`:
+确认新桌面稳定可用后，可以隐藏小米原厂 PatchWall 桌面，使按遥控器 **Home 键**直接返回 `cleanyourtv`：
 
 ```bash
 adb shell pm hide com.mitv.tvhome
 ```
 
-To restore the stock Xiaomi launcher at any time:
+如需随时恢复小米原厂桌面，执行：
 
 ```bash
 adb shell pm unhide com.mitv.tvhome
@@ -84,16 +80,16 @@ adb shell pm unhide com.mitv.tvhome
 
 ---
 
-## Custom High-Res Wallpaper & 32-Bit True Color
+## 自定义高清壁纸与 32 位真彩色
 
-To avoid image compression from chat/transfer tools and enable 32-bit `ARGB_8888` decoding (instead of the default 16-bit `RGB_565`, recommended on 2GB+ RAM boxes like `MDZ-18-AA`):
+为避免聊天软件或传图工具自动压缩画质，并启用 **32 位 `ARGB_8888` 真彩色**解码（替代默认的 16 位 `RGB_565`，建议 2GB 及以上内存盒子开启）：
 
-1. Push your uncompressed `1920×1080` or `2560×1440` image directly via ADB:
+1. 直接通过 ADB 无损推送 `1920×1080` 或 `2560×1440` 原图：
    ```bash
    adb shell mkdir -p /sdcard/Android/data/com.gathin.tvhome/files
    adb push your-wallpaper.jpg /sdcard/Android/data/com.gathin.tvhome/files/wallpaper.jpg
    ```
-2. Push a `config.json` enabling 32-bit true color:
+2. 推送开启真彩色的 `config.json`：
    ```json
    {
      "wallpaper": true,
@@ -106,22 +102,22 @@ To avoid image compression from chat/transfer tools and enable 32-bit `ARGB_8888
    adb shell am start -n com.gathin.tvhome/.MainActivity
    ```
 
-More theme keys and customization guides are documented in [themes/README.md](themes/README.md) and [docs/switches.md](docs/switches.md).
+更多主题配置项可参考 [themes/README.md](themes/README.md) 与 [docs/switches.md](docs/switches.md)。
 
 ---
 
-## Tips for Xiaomi Boxes (`MDZ-18-AA`)
+## 小米盒子使用小贴士（`MDZ-18-AA`）
 
-- **Open Stock Xiaomi Settings（打开小米原厂设置）**:
-  - **Short-press OK** on the top-right `Settings` (`设置`) pill opens Android's AOSP Settings (`com.android.settings/.Settings`).
-  - **Long-press OK** on the `Settings` (`设置`) pill and choose **Native settings（原生设置）** to open Xiaomi's stock Settings (`com.xiaomi.mitv.settings/.entry.MainActivity`).
-- **Debloat / Freeing Storage on Android 5.1**:
-  - Many China-market Xiaomi builds reject `pm disable-user` over ADB (`SecurityException`), while `pm hide <pkg>` / `pm clear <pkg>` / `pm uninstall <pkg>` work for hiding or cleaning redundant preinstalled apps.
+- **如何打开小米原本的设置**：
+  - **短按**右上角「设置」按钮会打开 Android 原生设置（`com.android.settings/.Settings`）。
+  - **长按遥控器「确认键（OK）」** 点击右上角「设置」，在弹出菜单中选择 **「原生设置」**，即可直接打开小米盒子原厂设置（`com.xiaomi.mitv.settings/.entry.MainActivity`）。
+- **Android 5.1 精简与空间清理**：
+  - 小米国内版 Android 5.1 固件的 ADB Shell 通常无法执行 `pm disable-user`，但可以使用 `pm hide <包名>`、`pm clear <包名>` 与 `pm uninstall <包名>` 清理已隐藏视频应用及冗余缓存（详情见 [小米盒子3增强版调研报告](docs/devices/xiaomi-mibox3-pro-mdz18aa.md)）。
 
 ---
 
-## License & Credits
+## 开源协议与致谢
 
-- Upstream project: **[Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv)**
-- Licensed under the **MIT License** — see [LICENSE](LICENSE).
-- Bundled Outfit typeface licensed under the **SIL Open Font License 1.1** — see [launcher/FONT-LICENSE-OFL.txt](launcher/FONT-LICENSE-OFL.txt).
+- 上游项目：**[Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv)**
+- 开源协议：**MIT License**，详见 [LICENSE](LICENSE)
+- 内置 Outfit 字体遵循 **SIL Open Font License 1.1**，详见 [launcher/FONT-LICENSE-OFL.txt](launcher/FONT-LICENSE-OFL.txt)
